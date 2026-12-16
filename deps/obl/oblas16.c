@@ -128,6 +128,8 @@ static void oblas16_scal_ref(u16 *a, u16 u, unsigned k)
         oblas16_axiy_##suffix(a, a, u, k);                                                                                         \
     }
 
+#if defined(OBLAS_ARCH_X86) || (defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)) || \
+    (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
 static inline void precompute_twist_std(u16 twist, uint8_t *t0l, uint8_t *t1l, uint8_t *t2l, uint8_t *t3l, uint8_t *t0h,
                                         uint8_t *t1h, uint8_t *t2h, uint8_t *t3h)
 {
@@ -162,6 +164,7 @@ static inline void precompute_twist_std(u16 twist, uint8_t *t0l, uint8_t *t1l, u
         t3h[i] = p3 >> 8;
     }
 }
+#endif
 
 #if defined(OBLAS_ARCH_X86)
 
@@ -607,7 +610,7 @@ void oblas16_get_impl(struct oblas16_impl *impl)
         impl->axiy = oblas16_axiy_ssse3;
         impl->align_size = 16;
     }
-#elif defined(OBLAS_ARCH_ARM)
+#elif defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)
     impl->axpy = oblas16_axpy_neon;
     impl->scal = oblas16_scal_neon;
     impl->axiy = oblas16_axiy_neon;
@@ -622,6 +625,7 @@ void oblas16_get_impl(struct oblas16_impl *impl)
 
 void oblas16_get_impl_by_name(struct oblas16_impl *impl, const char *name)
 {
+    (void)name;
     impl->axpy = oblas16_axpy_ref;
     impl->scal = oblas16_scal_ref;
     impl->axiy = oblas16_axiy_ref;
@@ -665,7 +669,7 @@ void oblas16_get_impl_by_name(struct oblas16_impl *impl, const char *name)
         impl->axiy = oblas16_axiy_ssse3;
         impl->align_size = 16;
     }
-#elif defined(OBLAS_ARCH_ARM)
+#elif defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)
     if (strcmp(name, "neon") == 0) {
         impl->axpy = oblas16_axpy_neon;
         impl->scal = oblas16_scal_neon;
