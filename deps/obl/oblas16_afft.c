@@ -9,7 +9,7 @@ static const uint16_t CANTOR_BASIS[16] = {0x0001, 0xacca, 0x3c0e, 0x163e, 0x4378
 
 #include "oblas16.h"
 
-#if defined(OBLAS_ARCH_ARM) || defined(OBLAS_ARCH_X86) || (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
+#if (defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)) || defined(OBLAS_ARCH_X86) || (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
 static uint8_t (*std_twiddles)[8][16];
 #endif
 #if defined(OBLAS_ARCH_X86)
@@ -559,7 +559,7 @@ void oblas16_afft_get_impl(struct oblas16_afft_impl *impl)
         impl->bfly_inv = oblas16_afft_bfly_inv_ssse3;
         impl->align_size = 16;
     }
-#elif defined(OBLAS_ARCH_ARM)
+#elif defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)
     impl->bfly_fwd = oblas16_afft_bfly_fwd_neon;
     impl->bfly_inv = oblas16_afft_bfly_inv_neon;
     impl->align_size = 16;
@@ -631,7 +631,7 @@ void oblas16_afft_init(void)
                                  std_twiddles[i][4], std_twiddles[i][5], std_twiddles[i][6], std_twiddles[i][7]);
         }
     }
-#elif defined(OBLAS_ARCH_ARM) || (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
+#elif (defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)) || (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
     std_twiddles = (uint8_t (*)[8][16])obl_alloc(65536, 128, 64);
     if (!std_twiddles) {
         afft_impl_initialized = 0;

@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -184,27 +185,27 @@ reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
     }
 
     uint8_t *ptr = (uint8_t *)ws->flat_alloc;
-    ws->chunk_buf = (uint16_t *)ptr;
+    ws->chunk_buf = (uint16_t *)(uintptr_t)ptr;
     ptr += sz_chunk_buf;
     ws->needed_buf = ptr;
     ptr += sz_needed_buf;
-    ws->acc = (uint16_t *)ptr;
+    ws->acc = (uint16_t *)(uintptr_t)ptr;
     ptr += sz_acc;
-    ws->gamma_arr = (uint16_t *)ptr;
+    ws->gamma_arr = (uint16_t *)(uintptr_t)ptr;
     ws->gamma_count = gamma_count;
     ptr += sz_gamma_arr;
-    ws->L_eval = (uint16_t *)ptr;
+    ws->L_eval = (uint16_t *)(uintptr_t)ptr;
     ptr += sz_L_eval;
-    ws->inv_Lp_eval = (uint16_t *)ptr;
+    ws->inv_Lp_eval = (uint16_t *)(uintptr_t)ptr;
     ptr += sz_inv_Lp_eval;
     ws->is_erased = ptr;
     ptr += sz_is_erased;
-    ws->error_locations = (uint16_t *)ptr;
+    ws->error_locations = (uint16_t *)(uintptr_t)ptr;
     ptr += sz_error_locations;
     ws->buf = ws->chunk_buf;
-    ws->erasures = (int *)ptr;
+    ws->erasures = (int *)(uintptr_t)ptr;
     ptr += sz_erasures;
-    ws->E = (int *)ptr;
+    ws->E = (int *)(uintptr_t)ptr;
 
     oblas16_get_impl(&ws->o16);
     oblas16_afft_get_impl(&ws->afft);
